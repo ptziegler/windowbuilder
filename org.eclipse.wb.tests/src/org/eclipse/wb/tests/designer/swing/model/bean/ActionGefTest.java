@@ -246,7 +246,6 @@ public class ActionGefTest extends SwingGefTest {
 					{new: java.awt.BorderLayout} {empty} {/setLayout(new BorderLayout())/}
 					{new: javax.swing.JToolBar} {local-unique: toolBar} {/new JToolBar()/ /add(toolBar, BorderLayout.NORTH)/}""");
 		panel.refresh();
-		waitEventLoop(100);
 		JToolBarInfo toolBar = (JToolBarInfo) panel.getChildrenComponents().get(0);
 		// load "action" tool
 		new UiContext().executeAndCheck(() -> {

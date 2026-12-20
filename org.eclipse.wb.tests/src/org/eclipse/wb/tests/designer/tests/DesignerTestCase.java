@@ -35,10 +35,10 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
 import org.eclipse.swtbot.swt.finder.SWTBot;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
-import org.eclipse.swtbot.swt.finder.widgets.SWTBotText;
 import org.eclipse.ui.dialogs.FilteredItemsSelectionDialog;
 import org.eclipse.ui.internal.UIPlugin;
 import org.eclipse.ui.internal.editors.text.EditorsPlugin;
@@ -430,16 +430,24 @@ public abstract class DesignerTestCase extends Assertions {
 	public static void animateOpenTypeSelection(SWTBot bot, String typeName, String buttonName) {
 		SWTBotShell shellBot = bot.shell("Open type");
 		SWTBot shell = shellBot.bot();
-		// set filter
-		{
-			SWTBotText filterText = shell.text();
-			filterText.setText(typeName);
-		}
 		// update table
 		UIThreadRunnable.syncExec(() -> {
+			System.out.println("---> animateOpenTypeSelection " + ", " + typeName);
 			FilteredItemsSelectionDialog dialog = (FilteredItemsSelectionDialog) shellBot.widget.getData();
+			// flush any pending UI events
+			waitEventLoop(1000);
+			// set filter
+			Text text = (Text) dialog.getPatternControl();
+			text.setText(typeName);
+			System.out.println("---- " + text.getText());
+			// refresh type filter
+			waitEventLoop(1000);
+			// populate table
 			dialog.reloadCache(false, null);
 			dialog.refresh();
+			// refresh table items and button selection
+			waitEventLoop(1000);
+			System.out.println("<--- animateOpenTypeSelection");
 		});
 		shell.button(buttonName).click();
 	}
